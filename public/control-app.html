@@ -624,9 +624,6 @@
       renderList();
       renderDetail();
       if (opts.keepFormMessage) {
-        var msg = document.createElement('div');
-        msg.className = 'banner ok';
-        msg.textContent = opts.keepFormMessage;
         var formMsgEl = el.detail.querySelector('.review .banner');
         if (formMsgEl) { formMsgEl.className = 'banner ok'; formMsgEl.textContent = opts.keepFormMessage; }
       }
