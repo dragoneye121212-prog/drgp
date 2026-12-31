@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1d2b64" />
+<title>Rate Your Professor — Control App</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --navy:#1d2b64; --indigo:#3346a8; --ink:#14182b; --muted:#5c6485; --line:#dfe3f0;
+    --bg:#f4f6fc; --card:#fff; --accent:#ffc33d; --star:#f5a623;
+    --danger:#c62828; --danger-soft:#fdecea; --ok:#1b7f4b; --ok-soft:#e8f6ee; --warn:#8a5a00; --warn-soft:#fff6e0;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+    font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:14px 14px 48px; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; margin-bottom:14px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em; font-size:1.05rem; }
+  .mark { width:34px; height:34px; border-radius:10px; background:var(--navy); color:var(--accent); display:grid; place-items:center; font-size:1.05rem; }
+  .brand small { display:block; font-weight:600; color:var(--muted); font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; }
+  .status { display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; font-size:.8rem; font-weight:700; border:1px solid var(--line); background:#fff; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#9aa1bb; flex:none; }
+  .status.ok .dot { background:var(--ok); box-shadow:0 0 0 3px rgba(27,127,75,.16); }
+  .status.err .dot { background:var(--danger); box-shadow:0 0 0 3px rgba(198,40,40,.16); }
+  .status.err { color:var(--danger); border-color:#f3c4c4; background:var(--danger-soft); }
+  .status.loading .dot { background:var(--accent); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 6px 22px rgba(20,24,43,.05); }
+  .banner { border-radius:12px; padding:11px 13px; margin-bottom:12px; font-size:.9rem; line-height:1.45; }
+  .banner.error { background:var(--danger-soft); border:1px solid #f3c4c4; color:#8d1d1d; }
+  .banner.warn { background:var(--warn-soft); border:1px solid #f0dba8; color:var(--warn); }
+  .banner.ok { background:var(--ok-soft); border:1px solid #bfe3cf; color:#145c37; }
+  .banner strong { display:block; margin-bottom:2px; }
+  .banner pre { margin:6px 0 0; white-space:pre-wrap; font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; opacity:.85; }
+
+  .config { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:14px; }
+  .config label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
+  .config input { flex:1 1 240px; min-width:0; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .btn { border:0; border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; background:var(--navy); color:#fff; transition:background .15s, transform .1s; }
+  .btn:hover { background:var(--indigo); }
+  .btn:active { transform:translateY(1px); }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .btn.ghost { background:#fff; color:var(--navy); border:1px solid var(--line); }
+  .btn.ghost:hover { background:#f0f2fb; }
+  .btn.small { padding:7px 11px; font-size:.84rem; }
+  .btn.wide { width:100%; }
+
+  .grid { display:grid; grid-template-columns:320px minmax(0,1fr); gap:14px; align-items:start; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+
+  .search-row { display:flex; gap:8px; margin-bottom:10px; }
+  .search-row input { flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+  .list-meta { font-size:.78rem; color:var(--muted); margin:0 0 8px; }
+  .prof-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:62vh; overflow:auto; -webkit-overflow-scrolling:touch; }
+  .prof-item { width:100%; text-align:left; border:1px solid var(--line); border-radius:12px; background:#fff; padding:10px 12px; cursor:pointer; display:block; }
+  .prof-item:hover { border-color:#c3ccef; background:#fafbff; }
+  .prof-item.active { border-color:var(--indigo); background:#eef1fb; box-shadow:inset 3px 0 0 var(--indigo); }
+  .prof-item .name { font-weight:700; display:block; }
+  .prof-item .meta { font-size:.8rem; color:var(--muted); display:block; margin-top:2px; overflow-wrap:anywhere; }
+  .rating-line { display:flex; align-items:center; gap:6px; margin-top:5px; font-size:.82rem; font-weight:600; }
+  .stars { color:var(--star); letter-spacing:1px; }
+  .stars .off { color:#d9dcec; }
+  .pill { font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:999px; background:#eef1fb; color:var(--indigo); }
+
+  .detail-empty { text-align:center; color:var(--muted); padding:34px 10px; }
+  .detail-head h2 { margin:0 0 2px; font-size:1.25rem; letter-spacing:-.01em; }
+  .detail-head .sub { color:var(--muted); font-size:.88rem; margin:0; }
+  .score-row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:12px 0; }
+  .score-big { font-size:2rem; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .score-big span { font-size:.95rem; font-weight:600; color:var(--muted); }
+  .dist { display:grid; gap:4px; flex:1 1 190px; min-width:170px; }
+  .dist-row { display:grid; grid-template-columns:34px 1fr 26px; gap:7px; align-items:center; font-size:.78rem; color:var(--muted); }
+  .bar { height:7px; border-radius:99px; background:#e8ebf7; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--star); border-radius:99px; }
+
+  fieldset.stars-input { border:0; margin:0 0 4px; padding:0; display:flex; gap:4px; }
+  fieldset.stars-input legend { font-size:.8rem; font-weight:700; color:var(--muted); margin-bottom:4px; padding:0; }
+  .star-btn { border:0; background:none; cursor:pointer; font-size:1.7rem; line-height:1; padding:1px 3px; color:#d5d9ea; border-radius:8px; transition:transform .08s, color .12s; }
+  .star-btn.on { color:var(--star); }
+  .star-btn:active { transform:scale(1.12); }
+  .star-btn:focus-visible { outline:2px solid var(--indigo); outline-offset:1px; }
+
+  form.review { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); display:grid; gap:10px; }
+  form.review label.field { display:block; font-size:.8rem; font-weight:700; color:var(--muted); }
+  form.review input[type=text], form.review textarea { width:100%; margin-top:4px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  form.review textarea { min-height:96px; resize:vertical; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:520px) { .two-col { grid-template-columns:1fr; } }
+  .hint { font-size:.78rem; color:var(--muted); margin:0; }
+  .foot { margin-top:14px; font-size:.78rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; }
+  .hidden { display:none !important; }
+  .spinner { width:16px; height:16px; border:2px solid #cdd3ee; border-top-color:var(--indigo); border-radius:50%; display:inline-block; animation:spin .7s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">★</span>
+      <span>Rate Your Professor<small>Control App</small></span>
+    </div>
+    <div class="status loading" id="conn-status" role="status" aria-live="polite"><span class="dot"></span><span id="conn-text">Connecting…</span></div>
+  </header>
+
+  <div id="banner" class="banner error hidden" role="alert"></div>
+
+  <details class="panel" id="config-panel" style="margin-bottom:14px">
+    <summary style="cursor:pointer;font-weight:700">Connection settings</summary>
+    <div class="config" style="margin-top:10px;margin-bottom:0">
+      <div style="flex:1 1 260px">
+        <label for="api-base">Website URL (leave empty to use this site)</label>
+        <input id="api-base" type="url" placeholder="https://your-site.example" autocomplete="off" spellcheck="false" />
+      </div>
+      <button type="button" class="btn small" id="save-base">Save &amp; reconnect</button>
+    </div>
+    <p class="hint" style="margin-top:8px">When this page is opened from the website, it talks to that same server automatically. Opened as a local file, enter the website URL above (or add <code>?api=https://…</code> to the address).</p>
+  </details>
+
+  <div class="grid">
+    <section class="panel" aria-label="Professors">
+      <div class="search-row">
+        <input id="search" type="search" placeholder="Search professors by name…" aria-label="Search professors by name" autocomplete="off" />
+        <button type="button" class="btn small ghost" id="refresh-now" title="Refresh professor data now">↻</button>
+      </div>
+      <p class="list-meta" id="list-meta">Loading professors…</p>
+      <ul class="prof-list" id="prof-list"></ul>
+    </section>
+
+    <section class="panel" aria-label="Professor details and review form">
+      <div id="detail" class="detail-empty">
+        <p style="font-size:2rem;margin:0 0 6px">🎓</p>
+        <p style="margin:0"><strong>Select a professor</strong></p>
+        <p style="margin:4px 0 0;font-size:.88rem">Choose someone from the list to see their ratings and submit a review.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span id="last-updated">Not loaded yet</span>
+    <span id="next-refresh"></span>
+    <span>Auto-refresh every 5 minutes · <a href="/" style="color:var(--indigo)">Main site</a></span>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var REFRESH_MS = 5 * 60 * 1000; // five minutes
+  var STORAGE_KEY = 'ryp_control_api_base';
+
+  var state = {
+    base: '',
+    professors: [],
+    search: '',
+    selectedId: null,
+    selectedDetail: null,
+    connected: false,
+    loading: false,
+    formRating: 0,
+    submitting: false,
+    lastUpdated: null,
+    lastError: ''
+  };
+
+  var el = {
+    status: document.getElementById('conn-status'),
+    statusText: document.getElementById('conn-text'),
+    banner: document.getElementById('banner'),
+    apiBase: document.getElementById('api-base'),
+    saveBase: document.getElementById('save-base'),
+    search: document.getElementById('search'),
+    refresh: document.getElementById('refresh-now'),
+    listMeta: document.getElementById('list-meta'),
+    list: document.getElementById('prof-list'),
+    detail: document.getElementById('detail'),
+    lastUpdated: document.getElementById('last-updated'),
+    nextRefresh: document.getElementById('next-refresh')
+  };
+
+  /* ------------------------------------------------------------ helpers --- */
+
+  function resolveBase() {
+    var params = new URLSearchParams(window.location.search);
+    var fromQuery = (params.get('api') || '').trim();
+    var stored = '';
+    try { stored = (window.localStorage.getItem(STORAGE_KEY) || '').trim(); } catch (e) { stored = ''; }
+    var chosen = fromQuery || stored;
+    if (chosen) return chosen.replace(/\/+$/, '');
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      return window.location.origin;
+    }
+    return '';
+  }
+
+  function setStatus(kind, text) {
+    el.status.className = 'status ' + kind;
+    el.statusText.textContent = text;
+    el.status.setAttribute('aria-busy', kind === 'loading' ? 'true' : 'false');
+  }
+
+  function showBanner(kind, title, detail) {
+    el.banner.className = 'banner ' + kind;
+    el.banner.textContent = '';
+    var strong = document.createElement('strong');
+    strong.textContent = title;
+    el.banner.appendChild(strong);
+    if (detail) {
+      var pre = document.createElement('pre');
+      pre.textContent = detail;
+      el.banner.appendChild(pre);
+    }
+    el.banner.classList.remove('hidden');
+  }
+
+  function clearBanner() {
+    el.banner.classList.add('hidden');
+    el.banner.textContent = '';
+  }
+
+  function formatClock(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function starHref(rating) {
+    var n = Math.round(Number(rating) || 0);
+    return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+  }
+
+  async function request(path, options) {
+    var opts = options || {};
+    var headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 12000);
+    var response;
+    try {
+      response = await fetch(state.base + path, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+    } catch (err) {
+      clearTimeout(timer);
+      var isTimeout = err && err.name === 'AbortError';
+      var e = new Error(isTimeout
+        ? 'The request to ' + (state.base || 'the server') + ' timed out after 12 seconds.'
+        : 'Could not connect to ' + (state.base || 'the server') + '. ' + (err && err.message ? err.message : 'Network request failed.'));
+      e.network = true;
+      throw e;
+    }
+    clearTimeout(timer);
+    var text = await response.text();
+    var data = null;
+    if (text) { try { data = JSON.parse(text); } catch (e2) { data = null; } }
+    if (!response.ok) {
+      var err2 = new Error((data && data.error) || ('The server replied with HTTP ' + response.status + '.'));
+      err2.status = response.status;
+      err2.network = response.status >= 500;
+      throw err2;
+    }
+    if (!data) {
+      var e3 = new Error('The server did not return JSON. Is ' + (state.base || 'this address') + ' the Rate Your Professor API?');
+      e3.network = true;
+      throw e3;
+    }
+    return data;
+  }
+
+  /* ----------------------------------------------------------- rendering --- */
+
+  function renderList() {
+    el.list.textContent = '';
+    var list = state.professors;
+    if (!list.length) {
+      var li = document.createElement('li');
+      li.className = 'detail-empty';
+      li.style.padding = '20px 8px';
+      li.textContent = state.search ? 'No professors match “' + state.search + '”.' : 'No professors have been added yet.';
+      el.list.appendChild(li);
+      return;
+    }
+    list.forEach(function (p) {
+      var item = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prof-item' + (p.id === state.selectedId ? ' active' : '');
+      btn.setAttribute('aria-pressed', p.id === state.selectedId ? 'true' : 'false');
+
+      var name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = p.name;
+
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = [p.title, p.department, p.subject].filter(Boolean).join(' · ');
+
+      var ratingLine = document.createElement('span');
+      ratingLine.className = 'rating-line';
+      var stars = document.createElement('span');
+      stars.className = 'stars';
+      stars.textContent = p.reviewCount ? starHref(p.averageRating) : '☆☆☆☆☆';
+      stars.setAttribute('aria-hidden', 'true');
+      ratingLine.appendChild(stars);
+      var score = document.createElement('span');
+      score.textContent = p.reviewCount ? (Number(p.averageRating).toFixed(2) + ' / 5') : 'No ratings yet';
+      ratingLine.appendChild(score);
+      var count = document.createElement('span');
+      count.className = 'pill';
+      count.textContent = p.reviewCount + (p.reviewCount === 1 ? ' review' : ' reviews');
+      ratingLine.appendChild(count);
+
+      btn.appendChild(name);
+      btn.appendChild(meta);
+      btn.appendChild(ratingLine);
+      btn.addEventListener('click', function () { selectProfessor(p.id); });
+      item.appendChild(btn);
+      el.list.appendChild(item);
+    });
+  }
+
+  function renderDetail() {
+    var p = state.selectedDetail;
+    el.detail.textContent = '';
+    if (!p) {
+      var empty = document.createElement('div');
+      empty.className = 'detail-empty';
+      var emoji = document.createElement('p');
+      emoji.style.fontSize = '2rem';
+      emoji.style.margin = '0 0 6px';
+      emoji.textContent = '🎓';
+      var strong = document.createElement('p');
+      strong.style.margin = '0';
+      var b = document.createElement('strong');
+      b.textContent = 'Select a professor';
+      strong.appendChild(b);
+      var hint = document.createElement('p');
+      hint.style.cssText = 'margin:4px 0 0;font-size:.88rem';
+      hint.textContent = 'Choose someone from the list to see their ratings and submit a review.';
+      empty.appendChild(emoji);
+      empty.appendChild(strong);
+      empty.appendChild(hint);
+      el.detail.appendChild(empty);
+      return;
+    }
+    el.detail.className = '';
+
+    var head = document.createElement('div');
+    head.className = 'detail-head';
+    var h2 = document.createElement('h2');
+    h2.textContent = p.name;
+    var sub = document.createElement('p');
+    sub.className = 'sub';
+    sub.textContent = [p.title, p.department, p.subject].filter(Boolean).join(' · ');
+    head.appendChild(h2);
+    head.appendChild(sub);
+    el.detail.appendChild(head);
+
+    if (p.bio) {
+      var bio = document.createElement('p');
+      bio.style.cssText = 'margin:10px 0 0;font-size:.9rem;color:#333a58';
+      bio.textContent = p.bio;
+      el.detail.appendChild(bio);
+    }
+
+    var scoreRow = document.createElement('div');
+    scoreRow.className = 'score-row';
+    var big = document.createElement('div');
+    big.className = 'score-big';
+    big.textContent = p.reviewCount ? Number(p.averageRating).toFixed(2) : '—';
+    var outOf = document.createElement('span');
+    outOf.textContent = p.reviewCount ? ' / 5' : '';
+    big.appendChild(outOf);
+    scoreRow.appendChild(big);
+
+    var right = document.createElement('div');
+    right.style.cssText = 'flex:1 1 200px;min-width:180px';
+    var starsLine = document.createElement('div');
+    starsLine.className = 'stars';
+    starsLine.style.fontSize = '1.15rem';
+    starsLine.textContent = p.reviewCount ? starHref(p.averageRating) : '☆☆☆☆☆';
+    right.appendChild(starsLine);
+    var countLine = document.createElement('div');
+    countLine.style.cssText = 'font-size:.85rem;color:#5c6485;margin-top:2px';
+    countLine.textContent = p.reviewCount + (p.reviewCount === 1 ? ' student review' : ' student reviews');
+    right.appendChild(countLine);
+    var dist = p.ratingDistribution || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    var total = Math.max(1, p.reviewCount || 0);
+    var distBox = document.createElement('div');
+    distBox.className = 'dist';
+    distBox.style.marginTop = '8px';
+    [5, 4, 3, 2, 1].forEach(function (star) {
+      var n = Number(dist[star] || 0);
+      var row = document.createElement('div');
+      row.className = 'dist-row';
+      var label = document.createElement('span');
+      label.textContent = star + '★';
+      var bar = document.createElement('span');
+      bar.className = 'bar';
+      var fill = document.createElement('i');
+      fill.style.width = Math.round((n / total) * 100) + '%';
+      bar.appendChild(fill);
+      var num = document.createElement('span');
+      num.textContent = String(n);
+      row.appendChild(label);
+      row.appendChild(bar);
+      row.appendChild(num);
+      distBox.appendChild(row);
+    });
+    right.appendChild(distBox);
+    scoreRow.appendChild(right);
+    el.detail.appendChild(scoreRow);
+
+    var form = document.createElement('form');
+    form.className = 'review';
+    form.noValidate = true;
+
+    var fs = document.createElement('fieldset');
+    fs.className = 'stars-input';
+    var legend = document.createElement('legend');
+    legend.textContent = 'Your rating *';
+    fs.appendChild(legend);
+    for (var i = 1; i <= 5; i += 1) {
+      (function (value) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-btn' + (state.formRating >= value ? ' on' : '');
+        btn.textContent = '★';
+        btn.setAttribute('aria-label', value + ' star' + (value === 1 ? '' : 's'));
+        btn.setAttribute('aria-pressed', state.formRating === value ? 'true' : 'false');
+        btn.addEventListener('click', function () {
+          state.formRating = value;
+          fs.querySelectorAll('.star-btn').forEach(function (b, idx) {
+            b.className = 'star-btn' + (idx < value ? ' on' : '');
+            b.setAttribute('aria-pressed', idx + 1 === value ? 'true' : 'false');
+          });
+        });
+        fs.appendChild(btn);
+      })(i);
+    }
+    var ratingOut = document.createElement('span');
+    ratingOut.style.cssText = 'align-self:center;font-size:.82rem;color:#5c6485;margin-left:6px';
+    ratingOut.textContent = state.formRating ? state.formRating + ' / 5 selected' : 'Tap a star';
+    fs.appendChild(ratingOut);
+    fs.addEventListener('click', function () {
+      ratingOut.textContent = state.formRating ? state.formRating + ' / 5 selected' : 'Tap a star';
+    });
+    form.appendChild(fs);
+
+    var grid = document.createElement('div');
+    grid.className = 'two-col';
+    var nameField = document.createElement('label');
+    nameField.className = 'field';
+    nameField.textContent = 'Your name (optional)';
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.name = 'authorName';
+    nameInput.maxLength = 60;
+    nameInput.placeholder = 'e.g. Alex M.';
+    nameField.appendChild(nameInput);
+    grid.appendChild(nameField);
+    var courseField = document.createElement('label');
+    courseField.className = 'field';
+    courseField.textContent = 'Course you took (optional)';
+    var courseInput = document.createElement('input');
+    courseInput.type = 'text';
+    courseInput.name = 'course';
+    courseInput.maxLength = 80;
+    courseInput.placeholder = 'e.g. CS301';
+    courseField.appendChild(courseInput);
+    grid.appendChild(courseField);
+    form.appendChild(grid);
+
+    var commentField = document.createElement('label');
+    commentField.className = 'field';
+    commentField.textContent = 'Your review *';
+    var commentInput = document.createElement('textarea');
+    commentInput.name = 'comment';
+    commentInput.maxLength = 2000;
+    commentInput.placeholder = 'Share your genuine experience: teaching style, workload, feedback, exams… (at least 10 characters)';
+    commentField.appendChild(commentInput);
+    form.appendChild(commentField);
+
+    var formMsg = document.createElement('div');
+    formMsg.className = 'banner hidden';
+    formMsg.setAttribute('role', 'status');
+    form.appendChild(formMsg);
+
+    var submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'btn wide';
+    submit.textContent = 'Submit review';
+    form.appendChild(submit);
+
+    var hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'Reviews are stored on the website database. Reviews that contain offensive language are held for admin moderation.';
+    form.appendChild(hint);
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (state.submitting) return;
+      formMsg.className = 'banner hidden';
+      var comment = commentInput.value.trim();
+      if (!state.formRating) {
+        formMsg.className = 'banner warn';
+        formMsg.textContent = 'Please choose a star rating from 1 to 5.';
+        return;
+      }
+      if (comment.length < 10) {
+        formMsg.className = 'banner warn';
+        formMsg.textContent = 'Please write at least 10 characters in your review.';
+        return;
+      }
+      state.submitting = true;
+      submit.disabled = true;
+      submit.textContent = 'Submitting…';
+      try {
+        var data = await request('/api/reviews', {
+          method: 'POST',
+          body: {
+            professorId: p.id,
+            rating: state.formRating,
+            comment: comment,
+            course: courseInput.value.trim(),
+            authorName: nameInput.value.trim() || 'Anonymous'
+          }
+        });
+        formMsg.className = 'banner ok';
+        formMsg.textContent = (data && data.message) || 'Thanks! Your review has been submitted.';
+        state.formRating = 0;
+        state.formSubmitted = true;
+        await refreshAll();
+        await selectProfessor(p.id, { keepFormMessage: formMsg.textContent });
+      } catch (err) {
+        formMsg.className = 'banner error';
+        formMsg.textContent = err.message;
+        if (err.network) setConnectionError(err.message, true);
+      } finally {
+        state.submitting = false;
+        submit.disabled = false;
+        submit.textContent = 'Submit review';
+      }
+    });
+
+    el.detail.appendChild(form);
+  }
+
+  /* --------------------------------------------------------------- data --- */
+
+  function setConnectionError(message, keepData) {
+    state.connected = false;
+    state.lastError = message;
+    setStatus('err', 'Connection error');
+    showBanner('error', 'Connection error', message + '\n\nCheck the website URL in Connection settings, make sure the server is running, then press ↻ to retry.');
+    if (!keepData) {
+      el.listMeta.textContent = 'Could not load professors.';
+    }
+  }
+
+  function setConnected() {
+    state.connected = true;
+    state.lastError = '';
+    setStatus('ok', 'Connected');
+    clearBanner();
+  }
+
+  async function loadProfessors() {
+    var query = state.search ? '?search=' + encodeURIComponent(state.search) : '';
+    var data = await request('/api/professors' + query);
+    state.professors = Array.isArray(data.professors) ? data.professors : [];
+    el.listMeta.textContent = state.professors.length + (state.professors.length === 1 ? ' professor' : ' professors') + (state.search ? ' matching “' + state.search + '”' : '');
+  }
+
+  async function loadSelected() {
+    if (!state.selectedId) { state.selectedDetail = null; return; }
+    try {
+      var data = await request('/api/professors/' + state.selectedId);
+      var p = data.professor;
+      p.ratingDistribution = data.ratingDistribution || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      state.selectedDetail = p;
+    } catch (err) {
+      if (err.status === 404) {
+        state.selectedDetail = null;
+        state.selectedId = null;
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  async function refreshAll(options) {
+    var opts = options || {};
+    if (state.loading) return;
+    if (!state.base) {
+      setStatus('err', 'Not configured');
+      showBanner('warn', 'Website URL needed',
+        'This control app was opened as a local file, so it needs the address of your Rate Your Professor website.\nOpen Connection settings, paste the site URL (e.g. https://your-site.example), and press “Save & reconnect”.');
+      el.listMeta.textContent = 'Waiting for a website URL…';
+      return;
+    }
+    state.loading = true;
+    setStatus('loading', 'Loading…');
+    try {
+      await loadProfessors();
+      await loadSelected();
+      if (!state.selectedId && state.professors.length === 1 && !state.search) {
+        state.selectedId = state.professors[0].id;
+        await loadSelected();
+      }
+      setConnected();
+      state.lastUpdated = new Date();
+      el.lastUpdated.textContent = 'Last updated ' + formatClock(state.lastUpdated);
+      renderList();
+      renderDetail();
+      if (opts.keepFormMessage) {
+        var msg = document.createElement('div');
+        msg.className = 'banner ok';
+        msg.textContent = opts.keepFormMessage;
+        var formMsgEl = el.detail.querySelector('.review .banner');
+        if (formMsgEl) { formMsgEl.className = 'banner ok'; formMsgEl.textContent = opts.keepFormMessage; }
+      }
+    } catch (err) {
+      setConnectionError(err.message, Boolean(state.lastUpdated));
+      if (state.professors.length) { renderList(); if (state.selectedDetail) renderDetail(); }
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  async function selectProfessor(id, options) {
+    state.selectedId = id;
+    state.selectedDetail = state.professors.find(function (p) { return p.id === id; }) || null;
+    renderList();
+    renderDetail();
+    try {
+      await loadSelected();
+      setConnected();
+      renderDetail();
+    } catch (err) {
+      setConnectionError(err.message, true);
+    }
+  }
+
+  /* --------------------------------------------------------------- wire --- */
+
+  el.apiBase.value = (function () {
+    var params = new URLSearchParams(window.location.search);
+    var q = (params.get('api') || '').trim();
+    if (q) return q;
+    try { return window.localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return ''; }
+  })();
+
+  el.saveBase.addEventListener('click', async function () {
+    var value = el.apiBase.value.trim().replace(/\/+$/, '');
+    if (value && !/^https?:\/\//i.test(value)) value = 'https://' + value;
+    try { window.localStorage.setItem(STORAGE_KEY, value); } catch (e) { /* ignore */ }
+    state.base = value || resolveBase();
+    state.selectedDetail = null;
+    state.selectedId = null;
+    await refreshAll();
+  });
+
+  var searchTimer = null;
+  el.search.addEventListener('input', function () {
+    state.search = el.search.value.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { refreshAll(); }, 320);
+  });
+
+  el.refresh.addEventListener('click', function () { refreshAll(); });
+
+  // Refresh every five minutes (and immediately when a stale tab becomes visible again).
+  setInterval(function () {
+    if (!document.hidden) refreshAll();
+  }, REFRESH_MS);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && state.lastUpdated && Date.now() - state.lastUpdated.getTime() >= REFRESH_MS) {
+      refreshAll();
+    }
+  });
+
+  setInterval(function () {
+    if (!state.lastUpdated) { el.nextRefresh.textContent = ''; return; }
+    var remaining = REFRESH_MS - (Date.now() - state.lastUpdated.getTime());
+    if (remaining < 0) remaining = 0;
+    var mins = Math.floor(remaining / 60000);
+    var secs = Math.floor((remaining % 60000) / 1000);
+    el.nextRefresh.textContent = 'Next auto-refresh in ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
+  }, 1000);
+
+  state.base = resolveBase();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
