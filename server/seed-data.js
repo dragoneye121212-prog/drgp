@@ -1,0 +1,152 @@
+// Sample content inserted on first run so the site is never empty.
+// Professors, departments and subjects are fictional demo data.
+
+export const SEED_PROFESSORS = [
+  {
+    name: 'Dr. Amara Okafor',
+    title: 'Professor',
+    department: 'Computer Science',
+    subject: 'Algorithms & Data Structures',
+    email: 'a.okafor@example.edu',
+    bio: 'Teaches algorithms, data structures and graph theory. Known for clear breakdowns of hard proofs and weekly problem-solving clinics.',
+    reviews: [
+      { rating: 5, comment: 'Her explanations of dynamic programming finally made it click. The weekly clinics saved my midterm.', authorName: 'Daniel R.', course: 'CS301', daysAgo: 4 },
+      { rating: 4, comment: 'Challenging assignments, but the feedback is detailed and fair. Office hours are genuinely helpful.', authorName: 'Maya K.', course: 'CS301', daysAgo: 12 },
+      { rating: 5, comment: 'Best lecturer in the department. Slides are clean, no fluff, and she answers every question patiently.', authorName: 'Anonymous', course: 'CS210', daysAgo: 26 },
+    ],
+  },
+  {
+    name: 'Dr. Martin Lindqvist',
+    title: 'Associate Professor',
+    department: 'Mathematics',
+    subject: 'Linear Algebra',
+    email: 'm.lindqvist@example.edu',
+    bio: 'Linear algebra, numerical methods and matrix theory. Loves worked examples on the board and short weekly quizzes.',
+    reviews: [
+      { rating: 4, comment: 'Very fast pace, but the notes are excellent and the quizzes keep you honest.', authorName: 'Priya S.', course: 'MATH204', daysAgo: 5 },
+      { rating: 3, comment: 'Knows the subject deeply. Sometimes skips steps that students have not seen before.', authorName: 'Anonymous', course: 'MATH204', daysAgo: 19 },
+    ],
+  },
+  {
+    name: 'Dr. Sofia Alvarez',
+    title: 'Assistant Professor',
+    department: 'Physics',
+    subject: 'Classical Mechanics',
+    email: 's.alvarez@example.edu',
+    bio: 'Runs a hands-on mechanics course with lab demonstrations and small-group problem sessions.',
+    reviews: [
+      { rating: 5, comment: 'The lab demos are unforgettable. She connects the equations to real motion every single class.', authorName: 'Tomas L.', course: 'PHYS110', daysAgo: 3 },
+      { rating: 4, comment: 'Really approachable in office hours. Ended up understanding rotations for the first time.', authorName: 'Hannah B.', course: 'PHYS110', daysAgo: 15 },
+      { rating: 5, comment: 'Fair exams and a very organised syllabus. Would happily take another module with her.', authorName: 'Anonymous', course: 'PHYS110', daysAgo: 31 },
+    ],
+  },
+  {
+    name: 'Dr. Kwame Mensah',
+    title: 'Professor',
+    department: 'Economics',
+    subject: 'Microeconomics',
+    email: 'k.mensah@example.edu',
+    bio: 'Microeconomics, market design and behavioural economics. Uses current case studies in almost every lecture.',
+    reviews: [
+      { rating: 4, comment: 'Great real-world cases. The reading load is heavy but the discussions are worth it.', authorName: 'Lucas P.', course: 'ECON201', daysAgo: 7 },
+      { rating: 3, comment: 'Interesting lectures, but grading on the essay felt a bit subjective.', authorName: 'Anonymous', course: 'ECON201', daysAgo: 22 },
+    ],
+  },
+  {
+    name: 'Dr. Emily Chen',
+    title: 'Senior Lecturer',
+    department: 'Biology',
+    subject: 'Cell Biology',
+    email: 'e.chen@example.edu',
+    bio: 'Cell biology and genetics. Runs a flipped classroom with short pre-class videos and in-class problem sets.',
+    reviews: [
+      { rating: 5, comment: 'The flipped format works. Pre-class videos are short and the class time is all practice.', authorName: 'Nora A.', course: 'BIO220', daysAgo: 2 },
+      { rating: 4, comment: 'Very organised, quick replies on the course forum. Exams are tough but predictable.', authorName: 'Anonymous', course: 'BIO220', daysAgo: 18 },
+    ],
+  },
+  {
+    name: 'Dr. Oliver Bennett',
+    title: 'Associate Professor',
+    department: 'English',
+    subject: 'Modern Literature',
+    email: 'o.bennett@example.edu',
+    bio: 'Twentieth-century fiction and essay writing. Seminar-driven with a strong focus on argument structure.',
+    reviews: [
+      { rating: 4, comment: 'Seminars are lively and he gives honest, useful feedback on drafts.', authorName: 'Grace T.', course: 'ENG310', daysAgo: 9 },
+      { rating: 5, comment: 'Made me a much stronger writer. The reading list is outstanding.', authorName: 'Anonymous', course: 'ENG310', daysAgo: 24 },
+    ],
+  },
+  {
+    name: 'Dr. Fatima Al-Sayed',
+    title: 'Professor',
+    department: 'Chemistry',
+    subject: 'Organic Chemistry',
+    email: 'f.alsayed@example.edu',
+    bio: 'Organic chemistry with a reputation for superb mechanism diagrams and generous revision sessions.',
+    reviews: [
+      { rating: 5, comment: 'Mechanisms are explained step by step until everyone gets it. Revision sessions are gold.', authorName: 'Ivan D.', course: 'CHEM230', daysAgo: 6 },
+      { rating: 4, comment: 'Dense material, well taught. The lab reports take a lot of time.', authorName: 'Anonymous', course: 'CHEM230', daysAgo: 20 },
+      { rating: 5, comment: 'Tough course, brilliant teacher. She genuinely cares whether students pass.', authorName: 'Sara M.', course: 'CHEM230', daysAgo: 29 },
+    ],
+  },
+  {
+    name: 'Dr. Nathan Brooks',
+    title: 'Lecturer',
+    department: 'History',
+    subject: 'World History',
+    email: 'n.brooks@example.edu',
+    bio: 'Global modern history, from industrialisation to the present. Lecture recordings are posted the same day.',
+    reviews: [
+      { rating: 3, comment: 'Good stories, but the lectures can drift off topic for long stretches.', authorName: 'Anonymous', course: 'HIST105', daysAgo: 11 },
+      { rating: 4, comment: 'Recordings and clear rubrics made this a stress-free elective.', authorName: 'Ben C.', course: 'HIST105', daysAgo: 27 },
+    ],
+  },
+  {
+    name: 'Dr. Isabella Rossi',
+    title: 'Associate Professor',
+    department: 'Psychology',
+    subject: 'Cognitive Psychology',
+    email: 'i.rossi@example.edu',
+    bio: 'Cognition, memory and experimental design. Involves students in small replication projects.',
+    reviews: [
+      { rating: 5, comment: 'Replication projects were the highlight of my semester. Super supportive supervisor.', authorName: 'Chloe W.', course: 'PSY210', daysAgo: 8 },
+      { rating: 4, comment: 'Clear lectures, fair marking. The midterm was much harder than the final.', authorName: 'Anonymous', course: 'PSY210', daysAgo: 21 },
+    ],
+  },
+  {
+    name: 'Dr. Rohan Iyer',
+    title: 'Assistant Professor',
+    department: 'Engineering',
+    subject: 'Thermodynamics',
+    email: 'r.iyer@example.edu',
+    bio: 'Thermodynamics and energy systems. Heavy on applied problems drawn from real power plants.',
+    reviews: [
+      { rating: 4, comment: 'Applied problems make the theory stick. Office hours are busy, so book early.', authorName: 'Zoe F.', course: 'ENG220', daysAgo: 10 },
+      { rating: 3, comment: 'Very knowledgeable but the pace is relentless.', authorName: 'Anonymous', course: 'ENG220', daysAgo: 30 },
+    ],
+  },
+  {
+    name: 'Dr. Laura Whitfield',
+    title: 'Professor',
+    department: 'Computer Science',
+    subject: 'Databases',
+    email: 'l.whitfield@example.edu',
+    bio: 'Databases, data modelling and query optimisation. Project-based course built around a real schema.',
+    reviews: [
+      { rating: 5, comment: 'The project based course is exactly what employers want. Feedback is fast and specific.', authorName: 'Omar H.', course: 'CS330', daysAgo: 1 },
+      { rating: 4, comment: 'Strong course overall. The query tuning lab was the most useful thing I did all year.', authorName: 'Anonymous', course: 'CS330', daysAgo: 14 },
+    ],
+  },
+  {
+    name: 'Dr. Tomasz Nowak',
+    title: 'Senior Lecturer',
+    department: 'Mathematics',
+    subject: 'Probability & Statistics',
+    email: 't.nowak@example.edu',
+    bio: 'Probability, statistics and data analysis for non-mathematicians. Gentle pace with lots of practice problems.',
+    reviews: [
+      { rating: 5, comment: 'Statistics finally feels intuitive. He explains the why behind every formula.', authorName: 'Ella V.', course: 'STAT101', daysAgo: 13 },
+      { rating: 4, comment: 'Friendly, patient and always available after class.', authorName: 'Anonymous', course: 'STAT101', daysAgo: 23 },
+    ],
+  },
+];
