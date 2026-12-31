@@ -94,7 +94,9 @@ export async function initDb(options = {}) {
     return db;
   }
 
-  const { Database } = await import('node-sqlite3-wasm');
+  const sqliteModule = await import('node-sqlite3-wasm');
+  // The package is CommonJS: with ESM interop the class lives on `default`.
+  const Database = sqliteModule.Database || sqliteModule.default?.Database || sqliteModule.default;
   const dataDir = options.dataDir || env.DATA_DIR || path.join(process.cwd(), 'data');
   fs.mkdirSync(dataDir, { recursive: true });
   const file = path.join(dataDir, 'rate-your-professor.db');
