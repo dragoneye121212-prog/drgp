@@ -15,8 +15,8 @@
     "test": "node scripts/build.mjs && node --test tests/"
   },
   "dependencies": {
-    "better-sqlite3": "^12.2.0",
-    "express": "^4.21.2",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
     "pg": "^8.16.3"
   }
 }
