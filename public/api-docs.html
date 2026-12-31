@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d2b64" />
+  <title>API documentation — Rate Your Professor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">★</span>
+        <span class="brand-text">Rate Your <strong>Professor</strong></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Professors</a>
+        <a href="/admin.html">Admin</a>
+        <a href="/control-app.html">Control app</a>
+        <a class="nav-current" href="/api-docs.html">API docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container docs-main">
+    <h1>API documentation</h1>
+    <p class="lead">
+      All endpoints live under <code>/api</code> and return JSON. Authentication for admin endpoints uses the
+      <code>ryp_session</code> cookie set by the login endpoint. Request bodies must be JSON with
+      <code>Content-Type: application/json</code>.
+    </p>
+
+    <section class="card docs-section">
+      <h2>Endpoint summary</h2>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead>
+            <tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/health</code></td><td>Public</td><td>Service health and database dialect</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/professors</code></td><td>Public</td><td>List professors with rating summary, filters and search</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/filters</code></td><td>Public</td><td>Lists departments and subjects</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/professors/:id</code></td><td>Public</td><td>One professor with approved reviews and rating distribution</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/reviews</code></td><td>Public</td><td>Submit a 1–5 star rating and written review</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/auth/register</code></td><td>Public</td><td>Create a student account</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/auth/login</code></td><td>Public</td><td>Sign in (student or admin), sets session cookie</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/auth/logout</code></td><td>Session</td><td>End the session</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/auth/me</code></td><td>Public</td><td>Current account or <code>null</code></td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/admin/stats</code></td><td>Admin</td><td>Counts, averages and rating distribution</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/admin/professors</code></td><td>Admin</td><td>List professors including non-active ones</td></tr>
+            <tr><td><span class="method post">POST</span></td><td><code>/api/admin/professors</code></td><td>Admin</td><td>Create a professor</td></tr>
+            <tr><td><span class="method put">PUT</span></td><td><code>/api/admin/professors/:id</code></td><td>Admin</td><td>Edit a professor</td></tr>
+            <tr><td><span class="method delete">DELETE</span></td><td><code>/api/admin/professors/:id</code></td><td>Admin</td><td>Remove a professor profile (and its reviews)</td></tr>
+            <tr><td><span class="method get">GET</span></td><td><code>/api/admin/reviews</code></td><td>Admin</td><td>Moderation queue, filter by <code>status</code> and <code>search</code></td></tr>
+            <tr><td><span class="method patch">PATCH</span></td><td><code>/api/admin/reviews/:id</code></td><td>Admin</td><td>Set review <code>status</code>: approved, pending or hidden</td></tr>
+            <tr><td><span class="method delete">DELETE</span></td><td><code>/api/admin/reviews/:id</code></td><td>Admin</td><td>Delete a review permanently</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card docs-section">
+      <h2>GET /api/professors</h2>
+      <p>Query parameters (all optional):</p>
+      <ul>
+        <li><code>search</code> — matches professor name, department or subject (case-insensitive).</li>
+        <li><code>department</code> — exact department name.</li>
+        <li><code>subject</code> — exact subject name.</li>
+        <li><code>sort</code> — <code>rating</code> (default), <code>reviews</code> or <code>name</code>.</li>
+      </ul>
+      <pre class="code-block">curl "https://YOUR-APP/api/professors?search=okafor&amp;department=Computer%20Science"</pre>
+      <pre class="code-block">{
+  "success": true,
+  "total": 1,
+  "count": 1,
+  "professors": [
+    {
+      "id": 1,
+      "name": "Dr. Amara Okafor",
+      "title": "Professor",
+      "department": "Computer Science",
+      "subject": "Algorithms &amp; Data Structures",
+      "email": "a.okafor@example.edu",
+      "bio": "...",
+      "averageRating": 4.67,
+      "reviewCount": 3,
+      "ratingBreakdown": { "1": 0, "2": 0, "3": 0, "4": 1, "5": 2 },
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    }
+  ],
+  "filters": { "departments": ["Computer Science"], "subjects": ["Algorithms &amp; Data Structures"] },
+  "query": { "search": "okafor", "department": "Computer Science", "subject": "", "sort": "rating" }
+}</pre>
+      <p><code>averageRating</code> is rounded to two decimals; <code>reviewCount</code> counts only approved reviews.</p>
+    </section>
+
+    <section class="card docs-section">
+      <h2>GET /api/professors/:id</h2>
+      <pre class="code-block">curl "https://YOUR-APP/api/professors/1"</pre>
+      <pre class="code-block">{
+  "success": true,
+  "professor": { "id": 1, "name": "Dr. Amara Okafor", "averageRating": 4.67, "reviewCount": 3, "...": "..." },
+  "reviews": [
+    {
+      "id": 12,
+      "professorId": 1,
+      "rating": 5,
+      "comment": "Her explanations of dynamic programming finally made it click.",
+      "course": "CS301",
+      "authorName": "Daniel R.",
+      "status": "approved",
+      "createdAt": "2025-02-11T09:15:00.000Z"
+    }
+  ],
+  "ratingDistribution": { "1": 0, "2": 0, "3": 0, "4": 1, "5": 2 }
+}</pre>
+      <p>Returns <code>404</code> when the professor does not exist and <code>400</code> for a non-numeric id.</p>
+    </section>
+
+    <section class="card docs-section">
+      <h2>POST /api/reviews</h2>
+      <p>Request body:</p>
+      <pre class="code-block">{
+  "professorId": 1,
+  "rating": 5,
+  "comment": "Clear lectures and very fair grading. Office hours were genuinely useful.",
+  "course": "CS301",
+  "authorName": "Test Student"
+}</pre>
+      <ul>
+        <li><code>professorId</code> — required positive integer.</li>
+        <li><code>rating</code> — required integer 1–5.</li>
+        <li><code>comment</code> — required, 10–2000 characters.</li>
+        <li><code>course</code> — optional, max 80 characters.</li>
+        <li><code>authorName</code> — optional, max 60 characters (defaults to the signed-in account or “Anonymous student”).</li>
+      </ul>
+      <pre class="code-block">curl -X POST "https://YOUR-APP/api/reviews" \
+  -H "Content-Type: application/json" \
+  -d '{"professorId":1,"rating":5,"comment":"Clear lectures and very fair grading.","course":"CS301","authorName":"Test Student"}'</pre>
+      <p>Success: <code>201 Created</code></p>
+      <pre class="code-block">{
+  "success": true,
+  "review": { "id": 13, "professorId": 1, "rating": 5, "comment": "...", "status": "approved", "createdAt": "..." },
+  "professor": { "id": 1, "averageRating": 4.75, "reviewCount": 4 },
+  "moderated": false,
+  "message": "Thanks! Your review has been posted."
+}</pre>
+      <p>
+        Reviews containing blocked language are stored with <code>status: "pending"</code>, are excluded from public
+        averages until an admin approves them, and return <code>moderated: true</code>. Validation errors return
+        <code>400</code> with an <code>error</code> message; an unknown professor returns <code>404</code>.
+      </p>
+    </section>
+
+    <section class="card docs-section">
+      <h2>Authentication</h2>
+      <p><code>POST /api/auth/login</code> with <code>{ "email", "password" }</code> sets the <code>ryp_session</code> cookie (HttpOnly, SameSite=Lax) and returns the account:</p>
+      <pre class="code-block">curl -c cookies.txt -X POST "https://YOUR-APP/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@rateyourprofessor.app","password":"YOUR_ADMIN_PASSWORD"}'</pre>
+      <pre class="code-block">{ "success": true, "account": { "id": 1, "email": "admin@rateyourprofessor.app", "displayName": "Administrator", "role": "admin" } }</pre>
+      <p>
+        Admin routes require the admin role and respond <code>401</code> without a valid admin session.
+        <code>GET /api/auth/me</code> returns <code>{ "account": null }</code> when signed out.
+      </p>
+    </section>
+
+    <section class="card docs-section">
+      <h2>Admin endpoints</h2>
+      <h3>POST /api/admin/professors / PUT /api/admin/professors/:id</h3>
+      <pre class="code-block">{
+  "name": "Dr. Priya Raman",
+  "title": "Associate Professor",
+  "department": "Statistics",
+  "subject": "Probability Theory",
+  "email": "p.raman@example.edu",
+  "bio": "Works on stochastic processes."
+}</pre>
+      <p><code>name</code>, <code>department</code> and <code>subject</code> are required; <code>title</code>, <code>email</code> and <code>bio</code> are optional.</p>
+      <h3>GET /api/admin/stats</h3>
+      <pre class="code-block">{ "success": true, "stats": { "professors": 7, "reviews": 21, "pendingReviews": 0, "hiddenReviews": 0, "totalReviews": 21, "averageRating": 4.35, "departments": 5, "subjects": 7, "recentReviews": [ ... ], "ratingDistribution": { "1": 1, "2": 2, "3": 4, "4": 7, "5": 7 } } }</pre>
+      <h3>PATCH /api/admin/reviews/:id</h3>
+      <pre class="code-block">curl -b cookies.txt -X PATCH "https://YOUR-APP/api/admin/reviews/13" \
+  -H "Content-Type: application/json" -d '{"status":"approved"}'</pre>
+      <p>Valid statuses: <code>approved</code>, <code>pending</code>, <code>hidden</code>.</p>
+    </section>
+
+    <section class="card docs-section">
+      <h2>Errors and rate limits</h2>
+      <p>Errors always return JSON: <code>{ "success": false, "error": "Human readable message" }</code>. Status codes used: <code>400</code>, <code>401</code>, <code>404</code>, <code>413</code>, <code>429</code>, <code>500</code>.</p>
+      <p>Write endpoints are rate-limited per client IP: reviews 60 per 10 minutes, logins 30 per 15 minutes, registrations 20 per hour. Exceeding a limit returns <code>429</code>.</p>
+    </section>
+
+    <p class="docs-footer"><a class="btn btn-ghost" href="/">← Back to professors</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Rate Your Professor</span>
+      <span class="footer-links">
+        <a href="/">Home</a>
+        <a href="/admin.html">Admin</a>
+        <a href="/control-app.html">Control app</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
