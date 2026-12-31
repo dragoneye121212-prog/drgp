@@ -2,7 +2,7 @@
 import express from 'express';
 import * as store from './store.js';
 import * as auth from './auth.js';
-import { getDialect } from './db.js';
+import { getDbInfo } from './db.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -128,7 +128,7 @@ export function createApiRouter() {
     res.json({
       success: true,
       status: 'ok',
-      database: getDialect(),
+      database: getDbInfo(),
       time: new Date().toISOString(),
     });
   });

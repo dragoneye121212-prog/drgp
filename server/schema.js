@@ -62,6 +62,8 @@ export async function initSchema() {
   for (const statement of tables) {
     await db.exec(statement);
   }
+
+  await seedIfEmpty();
 }
 
 function isoDaysAgo(days) {
