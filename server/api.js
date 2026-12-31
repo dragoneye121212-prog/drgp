@@ -369,6 +369,9 @@ export function createApiRouter() {
     return res.json({ success: true, deleted: true });
   });
 
+  // Redirect the human-facing docs URL to the documentation page.
+  router.get('/docs', (req, res) => res.redirect('/api-docs.html'));
+
   // Anything else under /api is a JSON 404.
   router.use((req, res) => {
     res.status(404).json({ success: false, error: `Unknown API route: ${req.method} ${req.originalUrl}` });
